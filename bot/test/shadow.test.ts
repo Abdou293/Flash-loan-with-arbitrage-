@@ -46,6 +46,18 @@ describe("buildShadow", () => {
     expect(s.series.length).toBeLessThanOrEqual(101);
     expect(s.series[s.series.length - 1]!.block).toBe(999);
   });
+  it("keeps the closest-approach point and at-risk moments when it thins the series", () => {
+    const many = Array.from({ length: 1000 }, (_, i) =>
+      cyc(i, new Date(1_700_000_000_000 + i * 60_000).toISOString(), {
+        rows: [{ user: "0x1", band: "watch", hf: i === 337 ? 1.0105 : 1.07, debtUsd: 1000, collateralUsd: 1100 }],
+        counts: { liquidatable: 0, at_risk: i === 501 ? 1 : 0, watch: 1, healthy: 0, no_debt: 0 },
+      }),
+    );
+    const s = buildShadow(many, new Date(), 100);
+    expect(s.series.some((p) => p.minHf === 1.0105)).toBe(true); // block 337 is not a multiple of the step
+    expect(s.series.some((p) => p.atRisk === 1)).toBe(true);
+    expect(s.series.length).toBeLessThanOrEqual(108);
+  });
   it("ignores a half-written last line", () => {
     const text = JSON.stringify(cyc(1, "2026-11-25T10:00:00Z")) + '\n{"block": 2, "tim';
     expect(parseHistory(text)).toHaveLength(1);

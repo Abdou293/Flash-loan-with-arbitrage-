@@ -83,7 +83,23 @@ export function buildShadow(cycles: CycleResult[], now: Date = new Date(), maxPo
   });
   // keep the file small: an evenly spaced sample when there are many cycles
   const step = Math.max(1, Math.ceil(points.length / maxPoints));
-  const series = points.filter((_, i) => i % step === 0 || i === points.length - 1);
+  // Decimation must not hide the interesting moments. Besides the evenly spaced points, keep the closest approach of the
+  // whole run, the moments the at-risk / liquidatable counts CHANGED (capped, so the file stays small), and the last point.
+  const lowest = Math.min(...points.map((p) => p.minHf ?? Infinity));
+  const keep = new Set<number>([points.length - 1]);
+  for (let i = 0; i < points.length; i += step) keep.add(i);
+  const lowestAt = points.findIndex((p) => p.minHf !== null && p.minHf === lowest);
+  if (lowestAt >= 0) keep.add(lowestAt);
+  let changes = 0;
+  for (let i = 1; i < points.length && changes < 200; i++) {
+    const a = points[i - 1]!, b = points[i]!;
+    if (a.atRisk !== b.atRisk || a.liquidatable !== b.liquidatable) {
+      keep.add(i - 1);
+      keep.add(i);
+      changes++;
+    }
+  }
+  const series = points.filter((_, i) => keep.has(i));
   const first = sorted[0]?.timestamp ?? null;
   const last = sorted[sorted.length - 1]?.timestamp ?? null;
   const spanHours = first && last ? (Date.parse(last) - Date.parse(first)) / 3_600_000 : 0;

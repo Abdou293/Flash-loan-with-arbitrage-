@@ -47,15 +47,39 @@ function renderStatus(d) {
     : el("div", {}, el("strong", {}, "Shadow mode: real on-chain data, nothing is sent. "), d.meta.note));
 }
 
+// Plain-language reading of the arbitrage shadow data. Every number is computed here from the data file.
+function renderInsights(d) {
+  const box = $("m1-insights");
+  if (d.meta.dataSource === "synthetic") { box.hidden = true; return; }
+  const total = d.strategies.reduce((a, s) => a + s.routesEvaluated, 0);
+  const prof = d.strategies.reduce((a, s) => a + s.profitableBeforeRisk, 0);
+  const passed = d.trades.simulatedSucceeded;
+  const ranked = d.strategies.filter((s) => s.bestNetProfitUsd !== null).sort((a, b) => b.bestNetProfitUsd - a.bestNetProfitUsd);
+  const routes = [...new Set(d.recentOpportunities.map((o) => o.route))];
+  const ul = el("ul", {});
+  ul.append(el("li", {}, `${total.toLocaleString("en-US")} real routes were priced over ${d.status.cyclesRun.toLocaleString("en-US")} cycles. ${prof} of them (${total ? ((prof / total) * 100).toFixed(3) : 0}%) looked profitable on the quote before risk checks, ${passed} passed the risk limits, and 0 were executed.`));
+  if (routes.length) ul.append(el("li", {}, `The candidates in the table below all come from ${routes.length === 1 ? "one route" : routes.length + " routes"}: ${routes.join(" ; ")}.`));
+  if (ranked.length) {
+    const positive = ranked.filter((s) => s.bestNetProfitUsd > 0).map((s) => s.name);
+    const rest = ranked.filter((s) => s.bestNetProfitUsd <= 0).map((s) => s.name);
+    ul.append(el("li", {}, "Best net result seen per strategy: " + ranked.map((s) => `${s.name} ${usd(s.bestNetProfitUsd)}`).join(", ") + "." +
+      (positive.length ? ` Only ${positive.join(" and ")} ever went above zero${rest.length ? `; ${rest.join(" and ")} never did` : ""}.` : " No strategy ever went above zero.")));
+  }
+  ul.append(el("li", {}, "A quote is not a fill: no competing bots, latency or price movement after the quote are modelled, so these are measurements, not earnings."));
+  box.hidden = false;
+  box.replaceChildren(el("div", {}, el("strong", {}, "What this shows: "), ul));
+}
+
 function renderKpis(d) {
+  const real = d.meta.dataSource !== "synthetic";
   const found = d.strategies.reduce((a, s) => a + s.profitableBeforeRisk, 0);
   const net = d.strategies.reduce((a, s) => a + s.estimatedNetProfitUsd, 0);
   const tiles = [
     ["Opportunities found", found, "profitable before risk checks"],
-    ["Simulated trades", d.trades.simulated, `${d.trades.simulatedSucceeded} ok · ${d.trades.simulatedFailed} failed`],
+    ["Simulated trades", d.trades.simulated, real ? "quote-only: the price said profitable, nothing was executed" : `${d.trades.simulatedSucceeded} ok · ${d.trades.simulatedFailed} failed`],
     ["Executed trades", d.trades.executed, "this version cannot send transactions"],
     ["Gas actually spent", usd(d.gas.gasActuallySpentUsd), `est. for simulated: ${usd(d.gas.estimatedGasOfSimulatedTradesUsd)}`],
-    ["Est. net profit", usd(net), "simulated, not realised"],
+    ["Est. net profit", usd(net), real ? "sum of single-quote snapshots, not realised" : "simulated, not realised"],
   ];
   $("kpis").replaceChildren(...tiles.map(([label, value, note]) =>
     el("div", { class: "kpi" }, el("div", { class: "label" }, label), el("div", { class: "value" }, String(value)), el("div", { class: "note" }, note))));
@@ -169,6 +193,19 @@ function renderShadow(sh) {
   ];
   $("shadow-kpis").replaceChildren(...tiles.map(([label, value, note]) =>
     el("div", { class: "kpi" }, el("div", { class: "label" }, label), el("div", { class: "value" }, String(value)), el("div", { class: "note" }, note))));
+
+  // Plain-language reading, computed from the plotted series (which keeps every point where an account got close).
+  {
+    const hfs = sh.series.map((p) => p.minHf).filter((x) => typeof x === "number");
+    const lowest = hfs.length ? Math.min(...hfs) : null;
+    const peakWatch = Math.max(0, ...sh.series.map((p) => p.watch));
+    const peakRisk = Math.max(0, ...sh.series.map((p) => p.atRisk));
+    const parts = [];
+    if (lowest !== null) parts.push(`Closest approach in the plotted series: health factor ${lowest.toFixed(4)} (liquidation starts below 1.0000, so about ${((lowest - 1) * 100).toFixed(1)}% above it).`);
+    parts.push(`At most ${peakWatch} accounts were in the watch band (below 1.10) and ${peakRisk} in the at-risk band (below 1.02) at the same time.`);
+    parts.push(m.cyclesWithLiquidatable === 0 ? "No watched account became liquidatable in this period: that is the real result, not a gap in the data." : `${m.cyclesWithLiquidatable} cycles had a liquidatable account.`);
+    $("shadow-insight").textContent = parts.join(" ");
+  }
 
   const pts = sh.series, box = $("shadow-chart");
   if (pts.length < 2) {
@@ -303,7 +340,7 @@ loadStudies().then(renderStudies);
 loadShadow().then(renderShadow);
 
 load().then((d) => {
-  renderStatus(d); renderKpis(d); renderStrategies(d); renderChart(d); renderCaveats(d); renderOpps(d); renderMeta(d);
+  renderStatus(d); renderInsights(d); renderKpis(d); renderStrategies(d); renderChart(d); renderCaveats(d); renderOpps(d); renderMeta(d);
 }).catch((e) => {
   const box = $("error");
   box.hidden = false;

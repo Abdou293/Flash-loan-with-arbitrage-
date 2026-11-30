@@ -39,8 +39,8 @@ Tech: Solidity, Foundry, OpenZeppelin, TypeScript, ethers v6, Vitest, Multicall3
 Part of the same repository as the engine. A Solidity executor (`FlashArb.sol`, 29 mock tests plus real-fork tests) and a
 TypeScript plug-in bot with four strategies (cross-DEX, triangular, fee-tier, new-pool scanner), a profit calculator
 (DEX fees, slippage reserve, gas), a risk engine and a backtester. Measured on 24 h of recorded real quotes (2,976 routes),
-block-level radar on 91 pools, and a live shadow run (180 cycles, 9,720 routes priced): no route stayed profitable after
-costs. Dry-run only, not audited, no profit claims.
+block-level radar on 91 pools, and a live shadow run (1,289 cycles, 65,610 routes priced): no route was consistently profitable after
+costs (one route showed rare, tiny positive quotes, never a repeatable edge). Dry-run only, not audited, no profit claims.
 
 ## Portfolio entry 3 (module): Aave V3 Liquidation Bot (Arbitrum)
 Part of the same repository as the engine. `FlashLiquidator.sol` repays a borrower's debt with a zero-interest flash loan,

@@ -30,10 +30,10 @@ Honest note on "shared core": the two modules share code by importing the same c
 | Bot framework, 4 strategies, risk engine, liquidation tools, 125 unit tests | Done, passing (also on a clean machine); dry-run only |
 | Historical collector + RPC price quotes | **Run on real data**: 48 snapshots of Arbitrum One (about 24 h) |
 | Backtest engine + report generator | **Run on real data**; see "Results" |
-| Live shadow-mode loop with real RPC quotes | **Run** (180 cycles, quote-only). The pre-send static-call simulation needs the deployed contract and is **not yet run** |
+| Live shadow-mode loop with real RPC quotes | **Run** (1,289 cycles, quote-only). The pre-send static-call simulation needs the deployed contract and is **not yet run** |
 | Testnet end-to-end test | Instructions in [docs/TESTNET.md](docs/TESTNET.md), **not yet run** |
 | Dashboard | Done and published (Render, free tier); shows **real** shadow-mode data for both modules plus the parsed past studies. Synthetic demo data only exists on localhost, labelled |
-| Shadow-mode collection | Run on real data: 743 liquidation-monitor cycles (about 12.65 h), 180 arbitrage cycles; see "Live dashboard and shadow-mode results" |
+| Shadow-mode collection | Run on real data: 4,873 liquidation-monitor cycles (about 85 h), 1,289 arbitrage cycles (65,610 routes priced); see "Live dashboard and shadow-mode results" |
 
 ### What the fork tests showed (real Arbitrum state, earlier version with both Aave V3 and Balancer V2)
 Aave was later removed so that the contract only uses zero-interest loans; these measurements explain that decision.
@@ -185,7 +185,7 @@ Reports: [30 days](docs/reports/liquidations-2026-10-24-to-11-25-arbitrum-30d.md
 slippage reserve and gas. `feeTier` came closest. This is the expected result for liquid pools that professional bots keep
 in line, and it is the reason this project stays in dry-run mode. Sampling every 30 minutes cannot see gaps that last seconds.
 
-## Live dashboard and shadow-mode results (real data, 2026-11-26)
+## Live dashboard and shadow-mode results (real data, 2026-11-25 to 2026-11-30)
 
 Live dashboard: https://defi-execution-engine-dashboard.onrender.com (static page, no wallet, nothing is sent).
 
@@ -196,20 +196,23 @@ Live dashboard: https://defi-execution-engine-dashboard.onrender.com (static pag
 Shadow mode means the tools read the real chain and record what the bot WOULD do; no transaction is ever sent.
 What the runs recorded (the files are `dashboard/data/shadow.json` and `dashboard/data/arbitrage-shadow.json`):
 
-- **Liquidation monitor:** 743 cycles (about 12.65 h of continuous monitoring inside a 31.9 h window; the monitor was
-  stopped or the laptop asleep for the rest), 93 borrower accounts watched. **No account became liquidatable** during
-  those hours; typically 9 to 14 accounts sat in the "watch" band (health factor under 1.10), the closest at about 1.05.
-- **Arbitrage, real quotes:** 180 cycles, 9,720 routes priced. Best net result so far per strategy, after DEX fees,
-  slippage reserve and estimated gas: crossDex about -$63.9, triangular about -$10.8, feeTier +$0.29. The single positive
-  candidate (feeTier, $1,000, WETH -> USDC on the 0.30% pool and back on the 0.05% pool) is below the $1 minimum-profit
-  limit, came from one price snapshot, and never repeated. `newPoolScanner` has no data because new-pool discovery is
-  not implemented over RPC.
+- **Liquidation monitor:** 4,873 cycles, about 85 h of continuous monitoring inside a 124 h window (the monitor was
+  stopped or the laptop asleep for the rest), 93 borrower accounts watched. **No account became liquidatable.** The
+  closest approach was a health factor of about 1.01 (liquidation starts below 1.00), and up to 16 accounts were in the
+  "watch" band (below 1.10) at once.
+- **Arbitrage, real quotes:** 1,289 cycles, 65,610 routes priced. Five routes looked profitable on the quote, all of them
+  the same pair (feeTier: WETH -> USDC on the 0.30% pool and back on the 0.05% pool). Four were below the $1
+  minimum-profit limit ($0.10 to $0.33 at $1,000); one passed it ($3.65 net at $5,000, a single snapshot that never
+  repeated). Best net result per strategy: crossDex about -$62.9, triangular about -$9.8, feeTier +$3.65.
+  `newPoolScanner` has no data because new-pool discovery is not implemented over RPC.
 - **Past studies** (30 days of Aave liquidations, 24 h of arbitrage quotes, block-level gap radar) are shown at the
   bottom of the dashboard, parsed from `docs/reports/`.
 
-These are measurements, not profit claims: quote-only, one pair set, no competition modelled, and a few hours of
-shadow data. The conclusion from all of it is unchanged: arbitrage on these pools is not profitable with free
-infrastructure, and profitable liquidations are taken in the same block by specialised bots.
+These are measurements, not profit claims: a quote is not a fill, there is no competition, latency or slippage beyond
+the quote in the model, one pair set, and a few days of shadow data. Gas on Arbitrum is tiny, so a quote that is
+positive by a few dollars is the kind of gap other bots close first. The conclusion is unchanged: arbitrage on these
+pools is not profitable with free infrastructure, and profitable liquidations are taken in the same block by
+specialised bots.
 
 ## Limitations and risks
 - **Competition.** Flash-loan arbitrage on Arbitrum is contested by professional bots with low-latency infrastructure.
