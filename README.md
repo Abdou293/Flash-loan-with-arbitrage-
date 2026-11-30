@@ -228,7 +228,21 @@ infrastructure, and profitable liquidations are taken in the same block by speci
 - **Not implemented:** live execution, new-pool discovery from chain events, MEV protection.
 
 ## How I built it
-This project was built with AI-assisted development, step by step, with a human reviewing and approving each phase.
+I led this project as product owner and technical lead. I defined the problem, scope and requirements, made the architecture
+and trade-off decisions, and set the security, testing and honesty standards the project had to meet. The code was written by
+an AI coding assistant working under my direction; I approved each phase, ran the test suites, fork tests and live shadow runs
+on my own machine, and decided when the results were good enough to publish.
+
+Key decisions I made:
+- **Zero-interest loans only.** I removed Aave as a lender because its 5 bps premium hurt the economics, and had a second
+  zero-fee lender (Uniswap V4) added.
+- **Measure before building.** I required a read-only measurement of real Aave liquidations, with an honest verdict, before any
+  liquidation contract was written.
+- **Safety rules.** Dry-run by default, no mainnet or live transaction without my explicit approval, gitleaks scanning of the
+  folder and full history before every push, and on-chain verification of every address.
+- **Real data only.** I rejected demo numbers on the public dashboard: both modules show real shadow-mode data, and the
+  published site shows nothing synthetic.
+
 The tests and the security scanning described above are what back its claims; the code has not had an independent review or audit.
 
 ## License

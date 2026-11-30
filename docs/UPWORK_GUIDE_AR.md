@@ -8,7 +8,7 @@
 ## كيف تعرض المشروع
 1. **أضف المشروع إلى قسم Portfolio.** الأفضل عنصر رئيسي واحد (DeFi Execution Engine) وتحته عنصران للوحدتين، وفي وصف كل عنصر جملة "Part of the same repository". لا تقدّمها كثلاثة مشاريع مستقلة، فهي مستودع واحد.
 2. **اجعل رابط GitHub هو الدليل الأساسي.** العميل التقني سيفتح README أولًا، وفيه اختبارات ناجحة وقسم النتائج وقسم "Limitations and risks".
-3. **كن صريحًا.** اذكر أن المشروع تعليمي، وأنه يعمل في dry-run/shadow فقط، وأنك استخدمت الذكاء الاصطناعي في التطوير، وأن العقود لم تُدقَّق أمنيًا من طرف خارجي ولم تُنشر على mainnet.
+3. **كن صريحًا.** اذكر أن المشروع تعليمي، وأنه يعمل في dry-run/shadow فقط، وأنك قدتَ المشروع كمالك منتج وقائد تقني وأن مساعد ذكاء اصطناعي كتب الكود تحت توجيهك، وأن العقود لم تُدقَّق أمنيًا من طرف خارجي ولم تُنشر على mainnet.
 4. **يمكنك ذكر نتائج القياس بوصفها قياسات، ولا تذكر أرباحًا أبدًا.** نتائجنا هي: المراجحة غير مربحة بالبنية المجانية، وفرص التصفية يأخذها محترفون في نفس البلوك. هذه القصة السلبية الصادقة هي نقطة قوتك، فهي تُثبت أنك تقيس قبل أن تبني.
 5. **حدّد خدماتك الواقعية:** عقود Solidity مع اختبارات Foundry (mocks وfork واختبار طفرات)، وبوتات TypeScript بإدارة مخاطر ومحاكاة، وأدوات قياس على بيانات السلسلة، ولوحات متابعة، وفحص الأسرار وCI. لا تعرض "بوتات تربح مضمونة".
 6. **في العروض (proposals):** اربط المشروع بحاجة العميل مباشرة، وأرسل رابطي GitHub واللوحة (نموذج جاهز أدناه).
@@ -29,8 +29,8 @@ What the measurements found (read-only, real Arbitrum data): flash-loan arbitrag
 free infrastructure, and the profitable Aave liquidations (about $155k of gross bonus in 30 days across all liquidators)
 were taken in the same block by a few specialised bots. I report this as a result, not as a failure of the engineering.
 
-Honest scope: AI-assisted development, directed and verified by me; not audited; not deployed to mainnet; dry-run / shadow
-mode only; no profit claims.
+Honest scope: I led the project as product owner and technical lead; the code was written by an AI coding assistant under my
+direction; not audited; not deployed to mainnet; dry-run / shadow mode only; no profit claims.
 
 Links: GitHub (README with results and limits) and the live dashboard.
 Tech: Solidity, Foundry, OpenZeppelin, TypeScript, ethers v6, Vitest, Multicall3, gitleaks, GitHub Actions, Render.
