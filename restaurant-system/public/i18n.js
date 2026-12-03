@@ -1,0 +1,82 @@
+// الترجمة: عربي (افتراضي) + فرنسي
+(function () {
+  const D = {
+    ar: {
+      app: 'نظام المطعم', cur: 'دج', lang_switch: 'Français',
+      online: 'متصل بالنظام', offline: 'انقطع الاتصال بالنظام المحلي — تحقق من الواي فاي',
+      setup_title: 'الإعداد الأول', setup_hint: 'أنشئ حساب المالك. احفظ كلمة السر في مكان آمن.',
+      restaurant: 'اسم المطعم', username: 'اسم المستخدم', fullname: 'الاسم الكامل', password: 'كلمة السر (6 أحرف على الأقل)', pass: 'كلمة السر',
+      create: 'إنشاء', login: 'دخول', logout: 'خروج', login_title: 'تسجيل الدخول',
+      nav_cashier: 'الكاشير', nav_orders: 'الطلبات', nav_menu: 'القائمة والأسعار', nav_staff: 'الموظفون', nav_settings: 'الإعدادات', nav_report: 'مبيعات اليوم',
+      role_owner: 'المالك', role_cashier: 'كاشير', role_kitchen: 'مطبخ',
+      type_dine_in: 'في المطعم', type_takeaway: 'سفري', type_delivery: 'توصيل',
+      table: 'رقم الطاولة', cust_name: 'اسم الزبون (اختياري)', cust_phone: 'هاتف الزبون', cust_address: 'العنوان', delivery_fee: 'سعر التوصيل',
+      notes: 'ملاحظات', item_note: 'ملاحظة على الصنف', cart_empty: 'لم تختر أي صنف بعد', total: 'المجموع', subtotal: 'الأصناف',
+      paid: 'مدفوع', unpaid: 'غير مدفوع', mark_paid: 'تم الدفع', mark_unpaid: 'إلغاء الدفع',
+      submit: 'تسجيل الطلب', clear: 'مسح', order_n: 'طلب رقم', created_ok: 'تم تسجيل الطلب', new_order: 'طلب جديد', receipt: 'وصل الزبون', print: 'طباعة',
+      st_new: 'جديد', st_preparing: 'قيد التحضير', st_ready: 'جاهز', st_completed: 'تم التسليم', st_cancelled: 'ملغى',
+      a_preparing: 'بدء التحضير', a_ready: 'جاهز', a_completed: 'تم التسليم', a_cancelled: 'إلغاء الطلب',
+      confirm_cancel: 'هل تريد إلغاء هذا الطلب؟', all: 'الكل', no_orders: 'لا توجد طلبات اليوم', refresh: 'تحديث',
+      cat_add: 'إضافة فئة', item_add: 'إضافة صنف', name_ar: 'الاسم بالعربية', name_fr: 'الاسم بالفرنسية', price: 'السعر (دج)',
+      save: 'حفظ', hide: 'إخفاء', show: 'إظهار', hidden: 'مخفي', saved: 'تم الحفظ',
+      add_staff: 'إضافة موظف', role: 'الوظيفة', active: 'مفعّل', disable: 'إيقاف', enable: 'تفعيل', new_pass: 'كلمة سر جديدة (اتركها فارغة لعدم التغيير)',
+      set_name: 'اسم المطعم', set_day: 'ساعة بداية يوم العمل (الطلبات بعد منتصف الليل تُحسب لليوم السابق)', set_fee: 'سعر التوصيل الافتراضي', set_footer: 'عبارة أسفل الوصل',
+      backups: 'النسخ الاحتياطية', backup_now: 'نسخ احتياطي الآن', backup_auto: 'يتم تلقائياً عند التشغيل ثم كل 6 ساعات. الملفات في مجلد data\\backups',
+      rep_paid: 'المبلغ المقبوض', rep_unpaid: 'غير مدفوع', rep_orders: 'عدد الطلبات', rep_cancelled: 'الطلبات الملغاة',
+      err_generic: 'حدث خطأ، حاول مرة أخرى',
+      'err.bad_credentials': 'اسم المستخدم أو كلمة السر غير صحيحة', 'err.too_many_attempts': 'محاولات كثيرة. انتظر 5 دقائق',
+      'err.weak_password': 'كلمة السر قصيرة (6 أحرف على الأقل)', 'err.missing_fields': 'أكمل الحقول المطلوبة',
+      'err.username_taken': 'اسم المستخدم مستعمل', 'err.last_owner': 'لا يمكن إيقاف آخر مالك',
+      'err.delivery_needs_phone_address': 'التوصيل يحتاج هاتف الزبون والعنوان', 'err.item_unavailable': 'صنف غير متوفر، حدّث الصفحة',
+      'err.no_items': 'اختر صنفاً واحداً على الأقل', 'err.bad_price': 'السعر غير صحيح', 'err.name_required': 'الاسم مطلوب',
+      'err.bad_transition': 'لا يمكن هذا التغيير', 'err.forbidden': 'ليس لديك صلاحية', 'err.network': 'لا يوجد اتصال بالنظام المحلي. الطلب لم يُفقد: اضغط تسجيل مرة أخرى عند عودة الاتصال',
+      date: 'التاريخ', delivery_note: 'توصيل', thanks: 'شكراً لزيارتكم',
+    },
+    fr: {
+      app: 'Système restaurant', cur: 'DA', lang_switch: 'العربية',
+      online: 'Connecté au système', offline: 'Connexion au système local perdue — vérifiez le Wi-Fi',
+      setup_title: 'Première configuration', setup_hint: 'Créez le compte propriétaire. Gardez le mot de passe en lieu sûr.',
+      restaurant: 'Nom du restaurant', username: "Nom d'utilisateur", fullname: 'Nom complet', password: 'Mot de passe (6 caractères min.)', pass: 'Mot de passe',
+      create: 'Créer', login: 'Connexion', logout: 'Déconnexion', login_title: 'Connexion',
+      nav_cashier: 'Caisse', nav_orders: 'Commandes', nav_menu: 'Menu et prix', nav_staff: 'Personnel', nav_settings: 'Paramètres', nav_report: 'Ventes du jour',
+      role_owner: 'Propriétaire', role_cashier: 'Caissier', role_kitchen: 'Cuisine',
+      type_dine_in: 'Sur place', type_takeaway: 'À emporter', type_delivery: 'Livraison',
+      table: 'N° de table', cust_name: 'Nom du client (facultatif)', cust_phone: 'Téléphone du client', cust_address: 'Adresse', delivery_fee: 'Frais de livraison',
+      notes: 'Remarques', item_note: "Remarque sur l'article", cart_empty: 'Aucun article choisi', total: 'Total', subtotal: 'Articles',
+      paid: 'Payé', unpaid: 'Non payé', mark_paid: 'Marquer payé', mark_unpaid: 'Annuler le paiement',
+      submit: 'Enregistrer la commande', clear: 'Vider', order_n: 'Commande n°', created_ok: 'Commande enregistrée', new_order: 'Nouvelle commande', receipt: 'Ticket client', print: 'Imprimer',
+      st_new: 'Nouvelle', st_preparing: 'En préparation', st_ready: 'Prête', st_completed: 'Remise', st_cancelled: 'Annulée',
+      a_preparing: 'Commencer', a_ready: 'Prête', a_completed: 'Remise au client', a_cancelled: 'Annuler la commande',
+      confirm_cancel: 'Annuler cette commande ?', all: 'Toutes', no_orders: "Aucune commande aujourd'hui", refresh: 'Actualiser',
+      cat_add: 'Ajouter une catégorie', item_add: 'Ajouter un article', name_ar: 'Nom en arabe', name_fr: 'Nom en français', price: 'Prix (DA)',
+      save: 'Enregistrer', hide: 'Masquer', show: 'Afficher', hidden: 'masqué', saved: 'Enregistré',
+      add_staff: 'Ajouter un employé', role: 'Rôle', active: 'Actif', disable: 'Désactiver', enable: 'Activer', new_pass: 'Nouveau mot de passe (vide = inchangé)',
+      set_name: 'Nom du restaurant', set_day: "Heure de début de journée (les commandes après minuit comptent pour la veille)", set_fee: 'Frais de livraison par défaut', set_footer: 'Message en bas du ticket',
+      backups: 'Sauvegardes', backup_now: 'Sauvegarder maintenant', backup_auto: 'Automatique au démarrage puis toutes les 6 h. Fichiers dans data\\backups',
+      rep_paid: 'Encaissé', rep_unpaid: 'Non payé', rep_orders: 'Nombre de commandes', rep_cancelled: 'Commandes annulées',
+      err_generic: 'Une erreur est survenue, réessayez',
+      'err.bad_credentials': "Nom d'utilisateur ou mot de passe incorrect", 'err.too_many_attempts': 'Trop de tentatives. Attendez 5 minutes',
+      'err.weak_password': 'Mot de passe trop court (6 min.)', 'err.missing_fields': 'Complétez les champs obligatoires',
+      'err.username_taken': "Nom d'utilisateur déjà pris", 'err.last_owner': 'Impossible de désactiver le dernier propriétaire',
+      'err.delivery_needs_phone_address': "La livraison exige le téléphone et l'adresse", 'err.item_unavailable': 'Article indisponible, actualisez la page',
+      'err.no_items': 'Choisissez au moins un article', 'err.bad_price': 'Prix invalide', 'err.name_required': 'Nom obligatoire',
+      'err.bad_transition': 'Changement impossible', 'err.forbidden': 'Accès refusé', 'err.network': "Pas de connexion au système local. La commande n'est pas perdue : appuyez à nouveau sur Enregistrer au retour du réseau",
+      date: 'Date', delivery_note: 'Livraison', thanks: 'Merci de votre visite',
+    },
+  };
+  let lang = localStorage.getItem('lang') || 'ar';
+  const api = {
+    get lang() { return lang; },
+    t(k) { return (D[lang] && D[lang][k]) || D.ar[k] || k; },
+    set(l) { lang = l; localStorage.setItem('lang', l); api.apply(); },
+    apply() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    },
+    money(n) { return Number(n).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' ' + api.t('cur'); },
+    name(o) { return lang === 'ar' ? o.name_ar : o.name_fr; },
+    time(iso) { const d = new Date(iso); return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); },
+  };
+  api.apply();
+  window.I18N = api;
+})();

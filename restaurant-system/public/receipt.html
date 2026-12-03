@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt</title>
+<style>
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; margin:0; background:#eee; }
+  #paper { width:80mm; margin:10px auto; background:#fff; padding:6mm 4mm; font-size:14px; color:#000; }
+  h1 { font-size:18px; text-align:center; margin:0 0 4px; }
+  .c { text-align:center; } .big { font-size:34px; font-weight:800; text-align:center; margin:6px 0; }
+  hr { border:0; border-top:1px dashed #000; margin:6px 0; }
+  .l { display:flex; justify-content:space-between; gap:8px; } .tot { font-weight:800; font-size:17px; }
+  .bar { text-align:center; padding:8px; } .bar button { padding:10px 20px; font-size:16px; }
+  @media print { body { background:#fff; } #paper { margin:0; width:auto; } .bar { display:none; } @page { margin:0; } }
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()" id="pb"></button></div>
+<div id="paper"></div>
+<script src="i18n.js"></script>
+<script>
+(async () => {
+  const T = I18N.t, id = new URLSearchParams(location.search).get('id');
+  document.getElementById('pb').textContent = T('print');
+  const paper = document.getElementById('paper');
+  const add = (tag, text, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; paper.append(e); return e; };
+  const line = (a, b, cls) => { const d = document.createElement('div'); d.className = 'l ' + (cls || ''); const x = document.createElement('span'), y = document.createElement('span'); x.textContent = a; y.textContent = b; d.append(x, y); paper.append(d); };
+  try {
+    const [me, o] = await Promise.all([fetch('/api/me').then((r) => { if (!r.ok) throw 0; return r.json(); }), fetch('/api/orders/' + encodeURIComponent(id)).then((r) => { if (!r.ok) throw 0; return r.json(); })]);
+    add('h1', me.restaurantName);
+    add('div', T('order_n'), 'c'); add('div', '#' + o.number, 'big');
+    add('div', T('type_' + o.type) + (o.table_no ? ' - ' + o.table_no : ''), 'c');
+    add('div', new Date(o.created_at).toLocaleString('fr-FR'), 'c');
+    paper.append(document.createElement('hr'));
+    o.items.forEach((i) => { line(i.qty + ' × ' + I18N.name(i), I18N.money(i.price * i.qty)); if (i.notes) add('div', '  ' + i.notes); });
+    paper.append(document.createElement('hr'));
+    if (o.delivery_fee) line(T('delivery_fee'), I18N.money(o.delivery_fee));
+    line(T('total'), I18N.money(o.total), 'tot');
+    add('div', T(o.payment_status), 'c');
+    // رمز QR للزبون يُضاف في المرحلة 3 (بعد ربط السحابة)
+    paper.append(document.createElement('hr'));
+    add('div', me.receiptFooter || T('thanks'), 'c');
+  } catch (_) { add('div', T('err_generic')); }
+})();
+</script>
+</body>
+</html>
